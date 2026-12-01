@@ -1,0 +1,81 @@
+// Demonstrates the interpreter specification with a transform script.
+// The active code should compile. Uncomment one ERROR line at a time to inspect
+// the diagnostic, then comment it again before trying the next line.
+component TransformSpecDemo : Update {
+    @field("Spin Speed (deg/s)") float spinSpeed = 30.0;
+    @field("Spin Axis") vec3 spinAxis = vec3(0.0, 1.0, 0.0);
+    @field("Wave Height") float waveHeight = 0.5;
+    @field("Wave Frequency") float waveFrequency = 1.0;
+    @field("Enabled") bool enabled = true;
+
+    const float baseOffset = 0.25;
+    // ERROR (constant initializer): const float missingInitializer;
+
+    float elapsed = 0.0;
+    // ERROR (multiply-defined field): float elapsed = 1.0;
+    array<float> samples;
+
+    // Function cardinality is checked at every call site.
+    fn weighted(a: float, b: float, c: float): float {
+        return (a + b) * c;
+    }
+
+    fn isMoving(a: float, b: float): bool {
+        return (a != b) && (a > 0.0);
+    }
+
+    on Update(dt) {
+        if (!enabled) {
+            return;
+        }
+
+        elapsed = elapsed + dt;
+
+        // Simple math: id + number, id * id, and number / number.
+        let simpleA: float = elapsed + 2.0;
+        let simpleB: float = simpleA * dt;
+        let simpleC: float = 12.0 / 4.0;
+
+        // The array uses heap-backed std::vector storage. Invalid indexes are safe.
+        if (samples.count == 0) {
+            samples.add(simpleC);
+            samples.insert(0, simpleB);
+        }
+        let ignoredOutOfRange: float = samples.get(99);
+        samples[99] = 5.0;  // No out-of-bounds write; the scratch value is discarded.
+        samples.removeAt(-1);
+
+        // Complex math: nested arithmetic, function calls, and an array element.
+        let complexValue: float =
+            weighted(23.0, 4.0, 5.0) + 34.0 / 234.0 * samples[0];
+
+        // Simple and complex Boolean expressions follow relational/Boolean precedence.
+        let simpleBoolean: bool = (simpleA < complexValue);
+        let nestedBoolean: bool =
+            ((simpleA > 0.0) && (complexValue >= simpleB))
+            || (!(isMoving(simpleA, complexValue)) && simpleBoolean);
+
+        if (nestedBoolean) {
+            owner.transform.rotate(spinAxis, spinSpeed * dt);
+        } else {
+            owner.transform.rotate(spinAxis, spinSpeed * dt * -1.0);
+        }
+
+        owner.transform.position.y =
+            baseOffset + sin(elapsed * waveFrequency) * waveHeight;
+
+        // A constant local may be read and used, but not reassigned.
+        const scale: float = 1.0;
+        samples[0] = complexValue * scale;
+
+        // ERROR (undeclared variable): missingValue = 10.0;
+        // ERROR (type mismatch): spinSpeed = "fast";
+        // ERROR (constant reassignment): baseOffset += 1.0;
+        // ERROR (constant reassignment): scale = 2.0;
+        // ERROR (function cardinality): weighted(1.0, 2.0);
+        // ERROR (argument ordinal/type): weighted(1.0, true, 3.0);
+        // ERROR (multiply-defined local): let simpleA = 4.0;
+        // ERROR (Boolean type mismatch): let invalidBoolean: bool = complexValue;
+        // ERROR (syntax/recovery): let broken: float = ;
+    }
+}
