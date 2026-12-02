@@ -7,6 +7,132 @@
 
 namespace user {
 
+class OptimizationTest final : public anito::ScriptBehaviour {
+public:
+    explicit OptimizationTest(const anito::ScriptContext& ctx)
+        : anito::ScriptBehaviour(ctx) {}
+
+#line 10 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+    void constantFolding() {
+        anito::CallFrame anitoFrame("OptimizationTest.constantFolding");
+        if (!anitoFrame.ok()) return;
+#line 11 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        float a = 7.0f;
+#line 12 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        int b = 18;
+#line 13 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        bool c = true;
+#line 14 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        int d = (-5);
+#line 15 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        float e = 1.5f;
+#line 16 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        bool g = true;
+#line 18 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        result = ((a + c_to_float(b)) + e);
+    }
+
+#line 21 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+    float c_to_float(int v) {
+        anito::CallFrame anitoFrame("OptimizationTest.c_to_float");
+        if (!anitoFrame.ok()) return {};
+        (void)v;
+#line 22 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        return (v * 1.0f);
+    }
+
+#line 25 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+    void deadCode() {
+        anito::CallFrame anitoFrame("OptimizationTest.deadCode");
+        if (!anitoFrame.ok()) return;
+#line 26 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        {
+        }
+#line 29 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        {
+            {
+#line 30 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+                f = 1.5f;
+            }
+        }
+#line 34 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+#line 37 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        {
+        }
+#line 40 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        if (missingCheck()) {
+            {
+#line 41 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+                return;
+            }
+        }
+#line 44 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        return;
+    }
+
+#line 48 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+    bool missingCheck() {
+        anito::CallFrame anitoFrame("OptimizationTest.missingCheck");
+        if (!anitoFrame.ok()) return {};
+#line 49 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        return (n > 100);
+    }
+
+#line 52 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+    void strengthReduction() {
+        anito::CallFrame anitoFrame("OptimizationTest.strengthReduction");
+        if (!anitoFrame.ok()) return;
+#line 53 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        n = (n << 3);
+#line 54 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        n = n;
+#line 55 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        n = n;
+#line 56 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        f = (f + f);
+#line 57 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        f = (f * 0.25f);
+#line 58 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        f = f;
+#line 59 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        f = f;
+    }
+
+#line 62 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+    void OnUpdate(float dt) override {
+        anito::CallFrame anitoFrame("OptimizationTest.on Update");
+        if (!anitoFrame.ok()) return;
+        (void)dt;
+#line 63 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        constantFolding();
+#line 64 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        deadCode();
+#line 65 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript"
+        strengthReduction();
+    }
+
+    bool Invoke(const char* method) override {
+        (void)method;
+        return false;
+    }
+
+    bool Call(const char* method, const anito::Variant* args, uint32_t argc, anito::Variant* ret) override {
+        (void)method; (void)args; (void)argc; (void)ret;
+        if (std::strcmp(method, "constantFolding") == 0 && argc == 0) { constantFolding(); return true; }
+        if (std::strcmp(method, "c_to_float") == 0 && argc == 1) { if (ret) *ret = anito::Variant::Of(c_to_float(args[0].AsInt())); return true; }
+        if (std::strcmp(method, "deadCode") == 0 && argc == 0) { deadCode(); return true; }
+        if (std::strcmp(method, "missingCheck") == 0 && argc == 0) { if (ret) *ret = anito::Variant::Of(missingCheck()); return true; }
+        if (std::strcmp(method, "strengthReduction") == 0 && argc == 0) { strengthReduction(); return true; }
+        return false;
+    }
+
+private:
+    float f = 1.0f;
+    int n = 3;
+    float result = 0.0f;
+    int count = 0;
+};
+
 class SpinAndBob final : public anito::ScriptBehaviour {
 public:
     explicit SpinAndBob(const anito::ScriptContext& ctx)
@@ -21,6 +147,8 @@ public:
 
 #line 14 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/SpinAndBob.ascript"
     void OnUpdate(float dt) override {
+        anito::CallFrame anitoFrame("SpinAndBob.on Update");
+        if (!anitoFrame.ok()) return;
         (void)dt;
 #line 15 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/SpinAndBob.ascript"
         if ((!enabled)) {
@@ -39,6 +167,8 @@ public:
 
 #line 21 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/SpinAndBob.ascript"
     void resetTime() {
+        anito::CallFrame anitoFrame("SpinAndBob.resetTime");
+        if (!anitoFrame.ok()) return;
 #line 22 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/SpinAndBob.ascript"
         time = 0.0f;
 #line 23 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/SpinAndBob.ascript"
@@ -69,20 +199,213 @@ private:
     float baseY = 0.0f;
 };
 
+class TransformSpecDemo final : public anito::ScriptBehaviour {
+public:
+    explicit TransformSpecDemo(const anito::ScriptContext& ctx)
+        : anito::ScriptBehaviour(ctx),
+          spinSpeed(*static_cast<float*>(ctx.fields[0])),
+          spinAxis(*static_cast<anito::Vec3*>(ctx.fields[1])),
+          waveHeight(*static_cast<float*>(ctx.fields[2])),
+          waveFrequency(*static_cast<float*>(ctx.fields[3])),
+          enabled(*static_cast<bool*>(ctx.fields[4])) {}
+
+#line 20 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+    float weighted(float a, float b, float c) {
+        anito::CallFrame anitoFrame("TransformSpecDemo.weighted");
+        if (!anitoFrame.ok()) return {};
+        (void)a;
+        (void)b;
+        (void)c;
+#line 21 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        return (((a + b)) * c);
+    }
+
+#line 24 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+    bool isMoving(float a, float b) {
+        anito::CallFrame anitoFrame("TransformSpecDemo.isMoving");
+        if (!anitoFrame.ok()) return {};
+        (void)a;
+        (void)b;
+#line 25 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        return (((a != b)) && ((a > 0.0f)));
+    }
+
+#line 30 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+    void testArrayOutOfRange() {
+        anito::CallFrame anitoFrame("TransformSpecDemo.testArrayOutOfRange");
+        if (!anitoFrame.ok()) return;
+#line 31 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        anito::Debug::print(std::string("testArrayOutOfRange: expect four runtime errors below"));
+#line 32 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        float ignoredOutOfRange = samples.get(99);
+#line 33 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        samples[99] = 5.0f;
+#line 34 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        samples.removeAt((-1));
+#line 35 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        samples.insert(99, 1.0f);
+    }
+
+#line 39 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+    int factorial(int n) {
+        anito::CallFrame anitoFrame("TransformSpecDemo.factorial");
+        if (!anitoFrame.ok()) return {};
+        (void)n;
+#line 40 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        if ((n <= 1)) {
+            {
+#line 41 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+                return 1;
+            }
+        }
+#line 43 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        return (n * factorial((n - 1)));
+    }
+
+#line 48 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+    int runaway(int n) {
+        anito::CallFrame anitoFrame("TransformSpecDemo.runaway");
+        if (!anitoFrame.ok()) return {};
+        (void)n;
+#line 49 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        return (runaway((n + 1)) + 1);
+    }
+
+#line 52 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+    void testStackOverflow() {
+        anito::CallFrame anitoFrame("TransformSpecDemo.testStackOverflow");
+        if (!anitoFrame.ok()) return;
+#line 53 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        anito::Debug::print(std::string("testStackOverflow: expect a stack overflow error and trace below"));
+#line 54 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        int ignoredOverflow = runaway(0);
+    }
+
+#line 57 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+    void OnUpdate(float dt) override {
+        anito::CallFrame anitoFrame("TransformSpecDemo.on Update");
+        if (!anitoFrame.ok()) return;
+        (void)dt;
+#line 58 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        if ((!enabled)) {
+            {
+#line 59 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+                return;
+            }
+        }
+#line 62 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        elapsed = (elapsed + dt);
+#line 65 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        float simpleA = 3.0f;
+#line 66 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        float simpleB = (simpleA * 5);
+#line 67 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        float simpleC = 3.0f;
+#line 68 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        float simpleD = 0;
+#line 71 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        if ((samples.count() == 0)) {
+            {
+#line 72 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+                samples.add(simpleC);
+#line 73 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+                samples.insert(0, simpleB);
+            }
+        }
+#line 82 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        float complexValue = (weighted(23.0f, 4.0f, 5.0f) + (0.145299152f * samples[0]));
+#line 86 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        bool simpleBoolean = ((simpleA < complexValue));
+#line 87 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        bool nestedBoolean = (((((simpleA > 0.0f)) && ((complexValue >= simpleB)))) || (((!(isMoving(simpleA, complexValue))) && simpleBoolean)));
+#line 91 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        if (nestedBoolean) {
+            {
+#line 92 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+                simpleD = 1.0f;
+#line 93 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+                gameObject.transform().rotate(spinAxis, (spinSpeed * dt));
+            }
+        } else {
+            {
+#line 95 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+                gameObject.transform().rotate(spinAxis, ((spinSpeed * dt) * (-1.0f)));
+            }
+        }
+#line 98 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        { anito::Vec3 _t0 = gameObject.transform().position(); _t0.y = (baseOffset + (std::sin(static_cast<float>((elapsed * waveFrequency))) * waveHeight)); gameObject.transform().setPosition(_t0); }
+#line 102 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        const float scale = 1.0f;
+#line 103 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        samples[0] = (complexValue * scale);
+#line 116 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+        if ((elapsed < (dt * 1.5f))) {
+            {
+#line 117 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+                anito::Debug::print(std::string("TransformSpecDemo: first Update tick"));
+#line 118 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+                anito::Debug::print(simpleA);
+#line 119 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+                anito::Debug::print(simpleB);
+#line 120 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+                anito::Debug::print(simpleC);
+#line 121 "C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript"
+                anito::Debug::print(simpleD);
+            }
+        }
+    }
+
+    bool Invoke(const char* method) override {
+        (void)method;
+        return false;
+    }
+
+    bool Call(const char* method, const anito::Variant* args, uint32_t argc, anito::Variant* ret) override {
+        (void)method; (void)args; (void)argc; (void)ret;
+        if (std::strcmp(method, "weighted") == 0 && argc == 3) { if (ret) *ret = anito::Variant::Of(weighted(args[0].AsFloat(), args[1].AsFloat(), args[2].AsFloat())); return true; }
+        if (std::strcmp(method, "isMoving") == 0 && argc == 2) { if (ret) *ret = anito::Variant::Of(isMoving(args[0].AsFloat(), args[1].AsFloat())); return true; }
+        if (std::strcmp(method, "testArrayOutOfRange") == 0 && argc == 0) { testArrayOutOfRange(); return true; }
+        if (std::strcmp(method, "factorial") == 0 && argc == 1) { if (ret) *ret = anito::Variant::Of(factorial(args[0].AsInt())); return true; }
+        if (std::strcmp(method, "runaway") == 0 && argc == 1) { if (ret) *ret = anito::Variant::Of(runaway(args[0].AsInt())); return true; }
+        if (std::strcmp(method, "testStackOverflow") == 0 && argc == 0) { testStackOverflow(); return true; }
+        return false;
+    }
+
+private:
+    float& spinSpeed;
+    anito::Vec3& spinAxis;
+    float& waveHeight;
+    float& waveFrequency;
+    bool& enabled;
+    const float baseOffset = 0.25f;
+    float elapsed = 0.0f;
+    anito::Array<float> samples {};
+};
+
 } // namespace user
 
 namespace {
 
+const anito::FieldType kFields_OptimizationTest[] = {anito::FieldType::Float};
 const anito::FieldType kFields_SpinAndBob[] = {anito::FieldType::Float, anito::FieldType::Vec3, anito::FieldType::Float, anito::FieldType::Float, anito::FieldType::Bool, anito::FieldType::String, anito::FieldType::Int};
+const anito::FieldType kFields_TransformSpecDemo[] = {anito::FieldType::Float, anito::FieldType::Vec3, anito::FieldType::Float, anito::FieldType::Float, anito::FieldType::Bool};
 
 const anito::ScriptEntry kEntries[] = {
+    {"OptimizationTest",
+     [](const anito::ScriptContext& ctx) -> anito::ScriptBehaviour* { return new user::OptimizationTest(ctx); },
+     [](anito::ScriptBehaviour* instance) { delete instance; },
+     0, kFields_OptimizationTest},
     {"SpinAndBob",
      [](const anito::ScriptContext& ctx) -> anito::ScriptBehaviour* { return new user::SpinAndBob(ctx); },
      [](anito::ScriptBehaviour* instance) { delete instance; },
      7, kFields_SpinAndBob},
+    {"TransformSpecDemo",
+     [](const anito::ScriptContext& ctx) -> anito::ScriptBehaviour* { return new user::TransformSpecDemo(ctx); },
+     [](anito::ScriptBehaviour* instance) { delete instance; },
+     5, kFields_TransformSpecDemo},
 };
 
-const anito::ModuleInfo kModule = {ANITO_SCRIPT_ABI_VERSION, 1, kEntries};
+const anito::ModuleInfo kModule = {ANITO_SCRIPT_ABI_VERSION, 3, kEntries};
 
 } // namespace
 

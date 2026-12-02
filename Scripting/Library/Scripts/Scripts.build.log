@@ -1,2 +1,7 @@
 Scripts.gen.cpp
+C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript(13): warning C4189: 'c': local variable is initialized but not referenced
+C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript(16): warning C4189: 'g': local variable is initialized but not referenced
+C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/OptimizationTest.ascript(14): warning C4189: 'd': local variable is initialized but not referenced
+C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript(32): warning C4189: 'ignoredOutOfRange': local variable is initialized but not referenced
+C:/repos/AnitoTracerRebuild_Projects/Scripting/Scripts/TransformSpecDemo.ascript(54): warning C4189: 'ignoredOverflow': local variable is initialized but not referenced
    Creating library Scripts.gen.lib and object Scripts.gen.exp

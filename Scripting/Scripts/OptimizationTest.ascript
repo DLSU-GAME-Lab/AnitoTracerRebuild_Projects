@@ -1,0 +1,67 @@
+// Exercises constant folding, dead code elimination and strength reduction.
+// Open this script and press "Print Optimized Code" to compare the generated C++
+// with the source. Expected results are noted beside each statement.
+component OptimizationTest : Update {
+    float f = 1.0;
+    int n = 3;
+    float result = 0.0;
+    int count = 0;
+
+    fn constantFolding() {
+        let a: float = 2.0 * 3.0 + 1.0;          // float a = 7.0f
+        let b: int = 4 * 5 - 2;                  // int b = 18
+        let c: bool = (3 < 4) && !false;         // bool c = true
+        let d: int = -(2 + 3);                   // int d = -5
+        let e: float = true ? 1.5 : 2.5;         // float e = 1.5f
+        let g: bool = (1 == 1) || (n > 0);       // bool g = true
+        //let h: int = 7 / 0;                      // NOT folded: divide by zero is left for runtime
+        result = a + c_to_float(b) + e;
+    }
+
+    fn c_to_float(v: int): float {
+        return v * 1.0;                          // x*1 -> x
+    }
+
+    fn deadCode() {
+        if (false) {                             // removed entirely
+            f = 99.0;
+        }
+        if (true) {                              // only the 'then' branch is kept
+            f = 1.5;
+        } else {
+            f = 2.5;                             // removed
+        }
+        while (false) {                          // removed entirely
+            f = 3.0;
+        }
+        if (false && (n > 0)) {                  // short-circuits to false, removed
+            f = 4.0;
+        }
+        if (missingCheck()) {
+            return;
+            f = 77.0;                            // unreachable, removed
+        }
+        return;
+        count = count + 1;                       // unreachable, removed
+    }
+
+    fn missingCheck(): bool {
+        return n > 100;
+    }
+
+    fn strengthReduction() {
+        n = n * 8;                               // n = (n << 3)
+        n = n * 1;                               // n = n
+        n = n + 0;                               // n = n
+        f = f * 2.0;                             // f = (f + f)
+        f = f / 4.0;                             // f = (f * 0.25f)
+        f = f / 1.0;                             // f = f
+        f = f - 0.0;                             // f = f
+    }
+
+    on Update(dt) {
+        constantFolding();
+        deadCode();
+        strengthReduction();
+    }
+}

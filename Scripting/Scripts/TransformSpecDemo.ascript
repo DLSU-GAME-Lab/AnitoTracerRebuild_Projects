@@ -8,6 +8,7 @@ component TransformSpecDemo : Update {
     @field("Wave Frequency") float waveFrequency = 1.0;
     @field("Enabled") bool enabled = true;
 
+
     const float baseOffset = 0.25;
     // ERROR (constant initializer): const float missingInitializer;
 
@@ -24,6 +25,35 @@ component TransformSpecDemo : Update {
         return (a != b) && (a > 0.0);
     }
 
+    // Each invalid access prints a "[Script] Runtime error: ..." line to the C++ console
+    // and is otherwise ignored.
+    fn testArrayOutOfRange() {
+        print("testArrayOutOfRange: expect four runtime errors below");
+        let ignoredOutOfRange: float = samples.get(99);
+        samples[99] = 5.0;  // No out-of-bounds write; the scratch value is discarded.
+        samples.removeAt(-1);
+        samples.insert(99, 1.0);
+    }
+
+    // Recursion is supported; every call is tracked so runtime errors can print a stack trace.
+    fn factorial(n: int): int {
+        if (n <= 1) {
+            return 1;
+        }
+        return n * factorial(n - 1);
+    }
+
+    // Recurses without a base case. At 500 nested calls the script prints
+    // "[Script] Runtime error: stack overflow" with a stack trace and the call chain unwinds.
+    fn runaway(n: int): int {
+        return runaway(n + 1) + 1;
+    }
+
+    fn testStackOverflow() {
+        print("testStackOverflow: expect a stack overflow error and trace below");
+        let ignoredOverflow: int = runaway(0);
+    }
+
     on Update(dt) {
         if (!enabled) {
             return;
@@ -32,18 +62,21 @@ component TransformSpecDemo : Update {
         elapsed = elapsed + dt;
 
         // Simple math: id + number, id * id, and number / number.
-        let simpleA: float = elapsed + 2.0;
-        let simpleB: float = simpleA * dt;
+        let simpleA: float = 1.0 + 2.0;
+        let simpleB: float = simpleA * 5;
         let simpleC: float = 12.0 / 4.0;
+        let simpleD: float = 0;
 
         // The array uses heap-backed std::vector storage. Invalid indexes are safe.
         if (samples.count == 0) {
             samples.add(simpleC);
             samples.insert(0, simpleB);
         }
-        let ignoredOutOfRange: float = samples.get(99);
-        samples[99] = 5.0;  // No out-of-bounds write; the scratch value is discarded.
-        samples.removeAt(-1);
+        // Uncomment to see the array out-of-range runtime errors in the console.
+        //testArrayOutOfRange();
+
+        // Uncomment to see the stack overflow error and trace in the console.
+        //testStackOverflow();
 
         // Complex math: nested arithmetic, function calls, and an array element.
         let complexValue: float =
@@ -56,6 +89,7 @@ component TransformSpecDemo : Update {
             || (!(isMoving(simpleA, complexValue)) && simpleBoolean);
 
         if (nestedBoolean) {
+            simpleD = 1.0;
             owner.transform.rotate(spinAxis, spinSpeed * dt);
         } else {
             owner.transform.rotate(spinAxis, spinSpeed * dt * -1.0);
@@ -68,14 +102,23 @@ component TransformSpecDemo : Update {
         const scale: float = 1.0;
         samples[0] = complexValue * scale;
 
-        // ERROR (undeclared variable): missingValue = 10.0;
-        // ERROR (type mismatch): spinSpeed = "fast";
-        // ERROR (constant reassignment): baseOffset += 1.0;
+        //missingValue = 10.0;
+        //spinSpeed = "fast";
+        //baseOffset += 1.0;
         // ERROR (constant reassignment): scale = 2.0;
-        // ERROR (function cardinality): weighted(1.0, 2.0);
-        // ERROR (argument ordinal/type): weighted(1.0, true, 3.0);
-        // ERROR (multiply-defined local): let simpleA = 4.0;
-        // ERROR (Boolean type mismatch): let invalidBoolean: bool = complexValue;
-        // ERROR (syntax/recovery): let broken: float = ;
+        //weighted(1.0, 2.0);
+        // weighted(1.0, true, 3.0);
+        //let simpleA = 4.0;
+        //let invalidBoolean: bool = complexValue;
+        //let broken: float = ;
+        
+        // Prints to the C++ console (std::cout), prefixed with [Script].
+        if (elapsed < dt * 1.5) {
+            print("TransformSpecDemo: first Update tick");
+            print(simpleA);
+            print(simpleB);
+            print(simpleC);
+            print(simpleD);
+        }
     }
 }
