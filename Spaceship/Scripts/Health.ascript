@@ -23,7 +23,14 @@ component Health : GUI {
     fn TakeDamage(amount: float): bool {
         if (depleted || amount <= 0.0) { return false; }
         currentHealth = Mathf.max(0.0, GetCurrentHealth() - amount);
-        if (currentHealth > 0.0) { return false; }
+        if (currentHealth > 0.0) { 
+            let hitSound = owner.findChild("HitSound");
+            if (hitSound.valid()) {
+                let audio = hitSound.audioSource;
+                if (audio.valid()) { audio.play(); }
+            }
+            return false; 
+        }
         depleted = true;
         owner.sendMessage(onDepletedMessage);
         return true;
